@@ -3,55 +3,227 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f8fafc" />
-  <title>Português · Estudo</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Estudo Português · Supabase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f8fafc">
   <style>
-    :root{--bg:#f8fafc;--card:#fff;--text:#111827;--muted:#64748b;--border:#e5e7eb;--soft:#f1f5f9;--dark:#111827;--green:#10b981;--yellow:#f59e0b;--red:#ef4444;--blue:#3b82f6}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.wrap{max-width:1180px;margin:auto;padding:22px}.card{background:var(--card);border:1px solid var(--border);border-radius:28px;padding:24px;box-shadow:0 8px 30px rgba(15,23,42,.045)}.grid{display:grid;gap:18px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.hero{display:flex;justify-content:space-between;align-items:center;gap:18px}.small{color:var(--muted);font-size:14px}.muted{color:var(--muted)}h1{font-size:46px;line-height:1;margin:6px 0 0;font-weight:900;letter-spacing:-.04em}h2{margin:0 0 14px;font-size:28px;letter-spacing:-.03em}h3{margin:0 0 12px;font-size:20px}.big{font-size:42px;font-weight:900;margin:8px 0}.tabs{display:flex;gap:8px;overflow:auto;margin:24px 0}.tab,.btn,.btn-soft{border:0;cursor:pointer;border-radius:18px;padding:12px 16px;font-weight:800;white-space:nowrap}.tab,.btn-soft{background:#fff;color:#374151;border:1px solid var(--border)}.tab.active,.btn{background:var(--dark);color:white}.input{width:100%;border:1px solid var(--border);border-radius:18px;padding:12px 14px;outline:none;background:#f9fafb;color:var(--text)}textarea.input{resize:vertical}.hidden{display:none!important}.bar{height:14px;background:var(--soft);border-radius:999px;overflow:hidden}.fill{height:100%;background:var(--dark);border-radius:999px;transition:.25s}.badge{display:inline-flex;padding:6px 10px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:800;color:#475569}.topic{border:1px solid var(--border);background:#fbfdff;border-radius:24px;padding:16px;margin-bottom:12px}.topic-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.levelBtns{display:flex;flex-wrap:wrap;gap:8px}.levelBtns button{border:1px solid var(--border);background:white;border-radius:999px;padding:8px 11px;cursor:pointer}.levelBtns .red{background:#fee2e2;color:#991b1b}.levelBtns .yellow{background:#fef3c7;color:#92400e}.levelBtns .green{background:#d1fae5;color:#065f46}.checks{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}.list{display:flex;flex-direction:column;gap:12px}.row{border:1px solid var(--border);background:#fbfdff;border-radius:22px;padding:14px}.split{display:flex;justify-content:space-between;gap:12px;align-items:center}.danger{color:#dc2626;background:transparent;border:0;cursor:pointer;font-weight:800}.mobile-install{display:none;margin-top:12px}.install-hint{font-size:13px;color:var(--muted);margin-top:8px}.priority-Alta{color:#dc2626}.priority-Média{color:#d97706}.priority-Baixa{color:#059669}@media(max-width:850px){.g4,.g3,.g2{grid-template-columns:1fr}.hero,.topic-head,.split{flex-direction:column;align-items:stretch}h1{font-size:36px}.wrap{padding:14px}.card{padding:18px;border-radius:22px}.mobile-install{display:block}}
+    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .card { background:white; border:1px solid #e5e7eb; border-radius:28px; padding:24px; box-shadow:0 8px 30px rgba(15,23,42,.04); }
+    .input { width:100%; border:1px solid #e5e7eb; border-radius:18px; padding:12px 14px; outline:none; background:#f9fafb; }
+    .btn { border-radius:18px; padding:12px 16px; font-weight:700; background:#111827; color:white; }
+    .btn-soft { border-radius:18px; padding:10px 14px; background:#f3f4f6; color:#374151; font-weight:600; }
+    .tab.active { background:#111827; color:white; }
+    .hidden-important { display:none !important; }
   </style>
 </head>
-<body>
-<div class="wrap">
-  <header class="card hero">
-    <div><p class="small"><b>Preparação para o Exame Nacional</b></p><h1>Português</h1><p class="muted">Matéria, revisões, tarefas, exames e estatísticas.</p></div>
-    <div style="min-width:250px"><input id="goalInput" type="number" min="0" max="20" step="0.1" class="input" placeholder="Objetivo: ex. 17"><button id="saveGoal" class="btn" style="width:100%;margin-top:10px">Guardar objetivo</button><button id="installBtn" class="btn-soft mobile-install" style="width:100%">Instalar app</button><p class="install-hint">O progresso fica guardado neste dispositivo.</p></div>
+<body class="bg-gray-50 text-gray-900">
+
+<div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="card max-w-md w-full">
+    <p class="text-sm text-gray-500 font-semibold">Exame Nacional de Português</p>
+    <h1 class="text-4xl font-black mt-1 mb-2">Entrar</h1>
+    <p class="text-gray-500 mb-6">O progresso fica sincronizado na tua conta Supabase.</p>
+
+    <div class="space-y-3">
+      <input id="authEmail" type="email" class="input" placeholder="Email">
+      <input id="authPassword" type="password" class="input" placeholder="Password">
+      <input id="inviteCode" type="password" class="input" placeholder="Código para criar conta">
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 mt-5">
+      <button id="loginBtn" class="btn">Entrar</button>
+      <button id="signupBtn" class="btn-soft">Criar conta</button>
+    </div>
+
+    <p id="authMsg" class="text-sm text-red-500 mt-4"></p>
+    <p class="text-xs text-gray-400 mt-5">Para criar contas, usa o código definido no ficheiro HTML.</p>
+  </div>
+</div>
+
+<div id="appScreen" class="hidden-important max-w-7xl mx-auto p-4 md:p-8">
+  <header class="mb-8">
+    <div class="card flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+      <div>
+        <p class="text-sm text-gray-500 font-semibold">Preparação para o Exame Nacional</p>
+        <h1 class="text-3xl md:text-5xl font-black tracking-tight mt-1">Português</h1>
+        <p id="userEmailView" class="text-sm text-gray-400 mt-2"></p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="goalInput" type="number" min="0" max="20" step="0.1" class="input w-40" placeholder="Objetivo ex: 17">
+        <button id="saveGoal" class="btn">Guardar objetivo</button>
+        <button id="logoutBtn" class="btn-soft">Sair</button>
+      </div>
+    </div>
   </header>
 
-  <nav class="tabs"><button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="materia">Matéria</button><button class="tab" data-tab="tarefas">Tarefas</button><button class="tab" data-tab="exames">Exames</button><button class="tab" data-tab="stats">Estatísticas</button></nav>
+  <nav class="flex gap-2 overflow-x-auto mb-8">
+    <button class="tab active btn-soft whitespace-nowrap" data-tab="dashboard">Dashboard</button>
+    <button class="tab btn-soft whitespace-nowrap" data-tab="materia">Matéria</button>
+    <button class="tab btn-soft whitespace-nowrap" data-tab="tarefas">Tarefas</button>
+    <button class="tab btn-soft whitespace-nowrap" data-tab="exames">Exames</button>
+    <button class="tab btn-soft whitespace-nowrap" data-tab="stats">Estatísticas</button>
+  </nav>
 
   <main>
     <section id="dashboard" class="tabContent">
-      <div class="grid g4" style="margin-bottom:18px">
-        <div class="card" style="grid-column:span 2"><div class="split"><div><p class="small"><b>Progresso geral</b></p><p id="generalProgress" class="big">0%</p></div><span id="generalFeedback" class="badge">A começar</span></div><div class="bar"><div id="generalBar" class="fill" style="width:0%"></div></div></div>
-        <div class="card"><p class="small"><b>Objetivo</b></p><p class="big" id="goalView">—</p><p id="goalGap" class="small">Define uma meta.</p></div>
-        <div class="card"><p class="small"><b>Média exames</b></p><p class="big" id="avgView">—</p><p id="predictionView" class="small">Sem dados.</p></div>
+      <div class="grid md:grid-cols-4 gap-5 mb-6">
+        <div class="card md:col-span-2">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <p class="text-sm text-gray-500 font-semibold">Progresso geral</p>
+              <p id="generalProgress" class="text-5xl font-black mt-2">0%</p>
+            </div>
+            <span id="generalFeedback" class="px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-sm">A começar</span>
+          </div>
+          <div class="h-4 bg-gray-100 rounded-full overflow-hidden"><div id="generalBar" class="h-full bg-gray-900 rounded-full" style="width:0%"></div></div>
+        </div>
+        <div class="card"><p class="text-sm text-gray-500 font-semibold">Objetivo</p><p class="text-4xl font-black mt-2"><span id="goalView">—</span></p><p id="goalGap" class="text-sm text-gray-500 mt-2">Define uma meta.</p></div>
+        <div class="card"><p class="text-sm text-gray-500 font-semibold">Média exames</p><p class="text-4xl font-black mt-2"><span id="avgView">—</span></p><p id="predictionView" class="text-sm text-gray-500 mt-2">Sem dados.</p></div>
       </div>
-      <div id="categoryCards" class="grid g3" style="margin-bottom:18px"></div>
-      <div class="grid g3"><div class="card" style="grid-column:span 2"><h2>O que estudar hoje</h2><div id="todayPlan" class="list"></div></div><div class="card"><h2>Resumo rápido</h2><p class="small">Tarefas pendentes</p><p id="pendingTasks" class="big">0</p><p class="small">Exames por fazer</p><p id="pendingExams" class="big">0</p><p class="small">Tópicos fracos</p><p id="weakTopics" class="big">0</p></div></div>
+      <div class="grid md:grid-cols-3 gap-5 mb-6" id="categoryCards"></div>
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="card md:col-span-2"><h2 class="text-2xl font-black mb-4">O que estudar hoje</h2><div id="todayPlan" class="space-y-3"></div></div>
+        <div class="card"><h2 class="text-2xl font-black mb-4">Resumo rápido</h2><div class="space-y-4"><div><p class="text-gray-500 text-sm">Tarefas pendentes</p><p id="pendingTasks" class="text-3xl font-black">0</p></div><div><p class="text-gray-500 text-sm">Exames por fazer</p><p id="pendingExams" class="text-3xl font-black">0</p></div><div><p class="text-gray-500 text-sm">Tópicos fracos</p><p id="weakTopics" class="text-3xl font-black">0</p></div></div></div>
+      </div>
     </section>
 
-    <section id="materia" class="tabContent hidden"><div class="card" style="margin-bottom:18px"><h2>Matéria</h2><p class="muted">Marca o domínio, faz duas revisões e guarda notas pessoais por tópico.</p></div><div id="matterList" class="list"></div></section>
+    <section id="materia" class="tabContent hidden"><div class="card mb-6"><h2 class="text-3xl font-black">Matéria</h2><p class="text-gray-500 mt-2">Cada tópico tem domínio, duas revisões e notas pessoais.</p></div><div id="matterList" class="space-y-6"></div></section>
 
-    <section id="tarefas" class="tabContent hidden"><div class="card" style="margin-bottom:18px"><h2>Tarefas</h2><form id="taskForm" class="grid g4"><input id="taskInput" class="input" style="grid-column:span 2" placeholder="Ex: Fazer exame de 2023 1.ª fase"><select id="taskPriority" class="input"><option>Alta</option><option selected>Média</option><option>Baixa</option></select><button class="btn">Adicionar</button></form></div><div id="taskList" class="list"></div></section>
+    <section id="tarefas" class="tabContent hidden"><div class="card mb-6"><h2 class="text-3xl font-black mb-4">Tarefas</h2><form id="taskForm" class="grid md:grid-cols-4 gap-3"><input id="taskInput" class="input md:col-span-2" placeholder="Ex: Fazer exame de 2023 1.ª fase"><select id="taskPriority" class="input"><option>Alta</option><option selected>Média</option><option>Baixa</option></select><button class="btn">Adicionar</button></form></div><div id="taskList" class="space-y-3"></div></section>
 
-    <section id="exames" class="tabContent hidden"><div class="card" style="margin-bottom:18px"><h2>Exames</h2><form id="examForm" class="grid g4"><input id="examName" class="input" placeholder="Nome do exame"><input id="examDate" type="date" class="input"><input id="examGrade" type="number" min="0" max="20" step="0.1" class="input" placeholder="Nota"><input id="examTime" class="input" placeholder="Tempo: 120 min"><textarea id="examNotes" class="input" style="grid-column:1/-1" placeholder="Observações: erros, gestão de tempo, escrita..."></textarea><button class="btn" style="grid-column:1/-1">Adicionar exame</button></form></div><div class="grid g2"><div class="card"><h3>Por fazer</h3><div id="todoExams" class="list"></div></div><div class="card"><h3>Já feitos</h3><div id="doneExams" class="list"></div></div></div></section>
+    <section id="exames" class="tabContent hidden"><div class="card mb-6"><h2 class="text-3xl font-black mb-4">Exames</h2><form id="examForm" class="grid md:grid-cols-5 gap-3"><input id="examName" class="input" placeholder="Nome do exame"><input id="examDate" type="date" class="input"><input id="examGrade" type="number" min="0" max="20" step="0.1" class="input" placeholder="Nota"><input id="examTime" class="input" placeholder="Tempo: ex 120 min"><button class="btn">Adicionar</button><textarea id="examNotes" class="input md:col-span-5" placeholder="Observações: gestão de tempo, escrita, interpretação..."></textarea></form></div><div class="grid md:grid-cols-2 gap-6"><div class="card"><h3 class="text-xl font-black mb-4">Por fazer</h3><div id="todoExams" class="space-y-3"></div></div><div class="card"><h3 class="text-xl font-black mb-4">Já feitos</h3><div id="doneExams" class="space-y-3"></div></div></div></section>
 
-    <section id="stats" class="tabContent hidden"><div class="grid g4" style="margin-bottom:18px"><div class="card"><p class="small">Média</p><p id="statAvg" class="big">—</p></div><div class="card"><p class="small">Melhor nota</p><p id="statBest" class="big">—</p></div><div class="card"><p class="small">Pior nota</p><p id="statWorst" class="big">—</p></div><div class="card"><p class="small">Exames feitos</p><p id="statDoneExams" class="big">0</p></div></div><div class="grid g2"><div class="card"><h2>Evolução das notas</h2><div id="gradeEvolution" class="list"></div></div><div class="card"><h2>Tópicos mais fracos</h2><div id="weakList" class="list"></div></div></div><button id="exportBtn" class="btn-soft" style="margin-top:18px">Exportar dados</button><button id="resetBtn" class="btn-soft" style="margin-top:18px;color:#dc2626">Apagar dados</button></section>
+    <section id="stats" class="tabContent hidden"><div class="grid md:grid-cols-4 gap-5 mb-6"><div class="card"><p class="text-sm text-gray-500">Média</p><p id="statAvg" class="text-4xl font-black">—</p></div><div class="card"><p class="text-sm text-gray-500">Melhor nota</p><p id="statBest" class="text-4xl font-black">—</p></div><div class="card"><p class="text-sm text-gray-500">Pior nota</p><p id="statWorst" class="text-4xl font-black">—</p></div><div class="card"><p class="text-sm text-gray-500">Exames feitos</p><p id="statDoneExams" class="text-4xl font-black">0</p></div></div><div class="grid md:grid-cols-2 gap-6"><div class="card"><h2 class="text-2xl font-black mb-4">Evolução das notas</h2><div id="gradeEvolution" class="space-y-3"></div></div><div class="card"><h2 class="text-2xl font-black mb-4">Tópicos mais fracos</h2><div id="weakList" class="space-y-3"></div></div></div><div class="mt-6 flex flex-wrap gap-3"><button id="exportBtn" class="btn-soft">Exportar JSON</button><label class="btn-soft cursor-pointer">Importar JSON<input id="importFile" type="file" accept=".json" class="hidden"></label><button id="resetBtn" class="btn-soft text-red-600">Apagar dados desta conta</button></div></section>
   </main>
 </div>
 
 <script>
-const materia=[{categoria:"Gramática",desc:"Gramática, sintaxe, semântica e língua.",topicos:["Fenómenos fonéticos","Atos ilocutórios","Orações coordenadas","Orações subordinadas adverbiais","Orações subordinadas adjetivas relativas","Orações subordinadas substantivas","Funções sintáticas","Classes e subclasses de palavras","Flexão verbal","Valor temporal","Valor aspetual","Valor modal","Coesão e coerência textual","Deixis","Arcaísmos e neologismos","Relações semânticas entre palavras","Formação de palavras regulares","Formação de palavras irregulares","Reprodução do discurso"]},{categoria:"Escrita",desc:"Textos, argumentação e recursos expressivos.",topicos:["Marcadores e conectores discursivos","Apreciação crítica ⭐","Exposição sobre um tema","Artigo / Texto de opinião ⭐","Cartoon","Discurso político","Relato de viagem","Síntese","Debate","Reportagem","Recursos expressivos ⭐"]},{categoria:"Leitura",desc:"Autores e obras literárias essenciais.",topicos:["Poesia trovadoresca","Fernão Lopes, Crónica de D. João I","Gil Vicente","Camões lírico","Os Lusíadas","Padre António Vieira","Frei Luís de Sousa","Amor de Perdição / Viagens na Minha Terra / A Abóbada","Os Maias / A Ilustre Casa de Ramires","Antero de Quental","Cesário Verde","Fernando Pessoa ortónimo","Heterónimos: Caeiro, Reis e Campos","Mensagem","Contos","Poetas contemporâneos","Saramago"]}];
-const $=id=>document.getElementById(id);let deferredPrompt=null;let state=JSON.parse(localStorage.getItem("portuguesV4App"))||{goal:"",topics:{},tasks:[],exams:[]};
-function save(){localStorage.setItem("portuguesV4App",JSON.stringify(state))}function topicId(ci,ti){return ci+"-"+ti}function ensureTopic(id){if(!state.topics[id])state.topics[id]={level:"red",r1:false,r2:false,notes:"",last:""}}function allTopics(){let l=[];materia.forEach((c,ci)=>c.topicos.forEach((t,ti)=>{let id=topicId(ci,ti);ensureTopic(id);l.push({id,categoria:c.categoria,topic:t})}));return l}function topicScore(id){ensureTopic(id);let t=state.topics[id],s=0;if(t.level==="yellow")s+=.4;if(t.level==="green")s+=.7;if(t.r1)s+=.15;if(t.r2)s+=.15;return Math.min(1,s)}function categoryProgress(cat){let ts=allTopics().filter(t=>t.categoria===cat);return ts.length?Math.round(ts.reduce((s,t)=>s+topicScore(t.id),0)/ts.length*100):0}function generalProgress(){let ts=allTopics();return Math.round(ts.reduce((s,t)=>s+topicScore(t.id),0)/ts.length*100)}function gradeStats(){let g=state.exams.filter(e=>e.done&&!isNaN(parseFloat(e.grade))).map(e=>parseFloat(e.grade));if(!g.length)return null;let avg=g.reduce((a,b)=>a+b,0)/g.length;return{avg,best:Math.max(...g),worst:Math.min(...g),count:g.length}}
-function renderDashboard(){let p=generalProgress();$("generalProgress").textContent=p+"%";$("generalBar").style.width=p+"%";$("generalFeedback").textContent=p<25?"A começar":p<50?"A ganhar ritmo":p<75?"Bom progresso":p<100?"Reta final":"Pronto";$("goalView").textContent=state.goal||"—";$("goalInput").value=state.goal||"";let st=gradeStats();$("avgView").textContent=st?st.avg.toFixed(1):"—";$("predictionView").textContent=st?`Previsão: ${Math.max(0,st.avg-.5).toFixed(1)} a ${Math.min(20,st.avg+.8).toFixed(1)}`:"Faz exames para prever.";$("goalGap").textContent=state.goal&&st?(parseFloat(state.goal)-st.avg<=0?"Já estás acima do objetivo.":`Faltam ${ (parseFloat(state.goal)-st.avg).toFixed(1)} valores.`):"Define uma meta.";$("pendingTasks").textContent=state.tasks.filter(t=>!t.done).length;$("pendingExams").textContent=state.exams.filter(e=>!e.done).length;$("weakTopics").textContent=allTopics().filter(t=>state.topics[t.id].level==="red").length;let cb=$("categoryCards");cb.innerHTML="";materia.forEach(c=>{let cp=categoryProgress(c.categoria);cb.innerHTML+=`<div class="card"><p class="small"><b>${c.categoria}</b></p><p class="big">${cp}%</p><p class="small">${c.desc}</p><div class="bar" style="margin-top:14px"><div class="fill" style="width:${cp}%"></div></div></div>`});let rec=allTopics().filter(t=>state.topics[t.id].level!=="green"||!state.topics[t.id].r2).sort((a,b)=>topicScore(a.id)-topicScore(b.id)).slice(0,5);$("todayPlan").innerHTML=rec.length?rec.map(t=>`<div class="row split"><div><b>${t.topic}</b><p class="small">${t.categoria}</p></div><span class="badge">${Math.round(topicScore(t.id)*100)}%</span></div>`).join(""):`<p class="muted">Tudo controlado. Faz um exame completo.</p>`}
-function renderMateria(){let box=$("matterList");box.innerHTML="";materia.forEach((cat,ci)=>{let wrap=document.createElement("div");wrap.className="card";wrap.innerHTML=`<div class="split" style="margin-bottom:18px"><div><h2>${cat.categoria}</h2><p class="muted">${cat.desc}</p></div><p class="big">${categoryProgress(cat.categoria)}%</p></div>`;cat.topicos.forEach((topic,ti)=>{let id=topicId(ci,ti);ensureTopic(id);let d=state.topics[id];let row=document.createElement("div");row.className="topic";row.innerHTML=`<div class="topic-head"><div><b style="font-size:18px">${topic}</b><p class="small">Progresso: ${Math.round(topicScore(id)*100)}%</p></div><div class="levelBtns"><button data-level="red" class="${d.level==='red'?'red':''}">Não sei</button><button data-level="yellow" class="${d.level==='yellow'?'yellow':''}">Mais ou menos</button><button data-level="green" class="${d.level==='green'?'green':''}">Domino</button></div></div><div class="checks"><label><input type="checkbox" class="r1" ${d.r1?'checked':''}> 1.ª revisão</label><label><input type="checkbox" class="r2" ${d.r2?'checked':''}> 2.ª revisão</label></div><textarea class="input notes" rows="2" placeholder="Notas pessoais...">${d.notes||""}</textarea>`;row.querySelectorAll("button").forEach(b=>b.onclick=()=>{state.topics[id].level=b.dataset.level;state.topics[id].last=new Date().toISOString().slice(0,10);save();renderAll()});row.querySelector(".r1").onchange=e=>{state.topics[id].r1=e.target.checked;save();renderAll()};row.querySelector(".r2").onchange=e=>{state.topics[id].r2=e.target.checked;save();renderAll()};row.querySelector(".notes").oninput=e=>{state.topics[id].notes=e.target.value;save()};wrap.appendChild(row)});box.appendChild(wrap)})}
-function renderTasks(){let list=$("taskList");list.innerHTML="";if(!state.tasks.length){list.innerHTML='<div class="card muted">Ainda não tens tarefas.</div>';return}state.tasks.forEach((t,i)=>{let d=document.createElement("div");d.className="card split";d.innerHTML=`<label><input type="checkbox" ${t.done?'checked':''}> <span style="${t.done?'text-decoration:line-through;color:#94a3b8':''}"><b>${t.text}</b></span></label><div><span class="badge priority-${t.priority}">${t.priority}</span> <button class="danger">Eliminar</button></div>`;d.querySelector("input").onchange=e=>{state.tasks[i].done=e.target.checked;save();renderAll()};d.querySelector("button").onclick=()=>{state.tasks.splice(i,1);save();renderAll()};list.appendChild(d)})}
-function renderExams(){let todo=$("todoExams"),done=$("doneExams");todo.innerHTML="";done.innerHTML="";state.exams.forEach((e,i)=>{let d=document.createElement("div");d.className="row";d.innerHTML=`<h3>${e.name}</h3><p class="small">${e.date||"Sem data"}${e.time?" · "+e.time:""}</p><p>${e.notes||"Sem observações."}</p>${e.done?`<p><b>Nota: ${e.grade||"Sem nota"}</b></p>`:`<div class="grid g2"><input class="input gradeNow" type="number" min="0" max="20" step="0.1" placeholder="Nota"><button class="btn finish">Feito</button></div>`}<button class="danger" style="margin-top:10px">Eliminar</button>`;if(!e.done)d.querySelector(".finish").onclick=()=>{state.exams[i].done=true;state.exams[i].grade=d.querySelector(".gradeNow").value||e.grade||"";save();renderAll()};d.querySelector(".danger").onclick=()=>{state.exams.splice(i,1);save();renderAll()};e.done?done.appendChild(d):todo.appendChild(d)});if(!todo.innerHTML)todo.innerHTML='<p class="muted">Nenhum exame por fazer.</p>';if(!done.innerHTML)done.innerHTML='<p class="muted">Nenhum exame feito.</p>'}
-function renderStats(){let st=gradeStats();$("statAvg").textContent=st?st.avg.toFixed(1):"—";$("statBest").textContent=st?st.best.toFixed(1):"—";$("statWorst").textContent=st?st.worst.toFixed(1):"—";$("statDoneExams").textContent=st?st.count:0;let exams=state.exams.filter(e=>e.done&&!isNaN(parseFloat(e.grade)));$("gradeEvolution").innerHTML=exams.length?exams.map(e=>{let g=parseFloat(e.grade),w=Math.round(g/20*100);return`<div><div class="split"><span>${e.name}</span><b>${g.toFixed(1)}</b></div><div class="bar"><div class="fill" style="width:${w}%"></div></div></div>`}).join(""):'<p class="muted">Ainda não há exames feitos.</p>';let weak=allTopics().filter(t=>state.topics[t.id].level!=="green"||!state.topics[t.id].r2).sort((a,b)=>topicScore(a.id)-topicScore(b.id)).slice(0,10);$("weakList").innerHTML=weak.length?weak.map(t=>`<div class="row split"><span>${t.topic}</span><b>${Math.round(topicScore(t.id)*100)}%</b></div>`).join(""):'<p class="muted">Sem tópicos fracos.</p>'}
-function renderAll(){allTopics();renderDashboard();renderMateria();renderTasks();renderExams();renderStats()}document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tabContent").forEach(s=>s.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden")});$("saveGoal").onclick=()=>{state.goal=$("goalInput").value;save();renderAll()};$("taskForm").onsubmit=e=>{e.preventDefault();let text=$("taskInput").value.trim();if(!text)return;state.tasks.push({text,priority:$("taskPriority").value,done:false});$("taskInput").value="";save();renderAll()};$("examForm").onsubmit=e=>{e.preventDefault();let name=$("examName").value.trim();if(!name)return;state.exams.push({name,date:$("examDate").value,grade:$("examGrade").value,time:$("examTime").value,notes:$("examNotes").value,done:!!$("examGrade").value});["examName","examDate","examGrade","examTime","examNotes"].forEach(id=>$(id).value="");save();renderAll()};$("resetBtn").onclick=()=>{if(confirm("Apagar todos os dados?")){localStorage.removeItem("portuguesV4App");location.reload()}};$("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="progresso-portugues.json";a.click()};window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").style.display="block"});$("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else alert("No Chrome/Edge, usa o menu do browser e escolhe 'Instalar app' ou 'Adicionar ao ecrã principal'.")};if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js"))}renderAll();
+const SUPABASE_URL = "https://wjvgdtvapqiverheavok.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndqdmdkdHZhcHFpdmVyaGVhdm9rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNDM4MDMsImV4cCI6MjA5NTkxOTgwM30.cS4UUDFB_T77b2aNWrb6UvxIbBrY1Q9GoaxKs3NbTCk";
+const CREATE_ACCOUNT_CODE = "PORTUGUES2026"; // muda este código se quiseres
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const LOCAL_KEY = "portuguesV4_supabase";
+let currentUser = null;
+
+const materia = [
+  { categoria:"Gramática", desc:"Gramática, sintaxe, semântica e funcionamento da língua.", topicos:["Fenómenos fonéticos","Atos ilocutórios","Orações coordenadas","Orações subordinadas adverbiais","Orações subordinadas adjetivas relativas","Orações subordinadas substantivas","Funções sintáticas","Classes e subclasses de palavras","Flexão verbal","Valor temporal","Valor aspetual","Valor modal","Coesão e coerência textual","Deixis","Arcaísmos e neologismos","Relações semânticas entre palavras","Formação de palavras regulares","Formação de palavras irregulares","Reprodução do discurso"] },
+  { categoria:"Escrita", desc:"Textos, estrutura, argumentação e recursos expressivos.", topicos:["Marcadores e conectores discursivos","Apreciação crítica ⭐","Exposição sobre um tema","Artigo / Texto de opinião ⭐","Cartoon","Discurso político","Relato de viagem","Síntese","Debate","Reportagem","Recursos expressivos ⭐"] },
+  { categoria:"Leitura", desc:"Autores e obras literárias essenciais.", topicos:["Poesia trovadoresca","Fernão Lopes, Crónica de D. João I","Gil Vicente","Camões lírico","Os Lusíadas","Padre António Vieira","Frei Luís de Sousa","Amor de Perdição / Viagens na Minha Terra / A Abóbada","Os Maias / A Ilustre Casa de Ramires","Antero de Quental","Cesário Verde","Fernando Pessoa ortónimo","Heterónimos: Caeiro, Reis e Campos","Mensagem","Contos","Poetas contemporâneos","Saramago"] }
+];
+
+const $ = id => document.getElementById(id);
+let state = JSON.parse(localStorage.getItem(LOCAL_KEY)) || { goal:"", topics:{}, tasks:[], exams:[] };
+
+function topicId(ci, ti){ return `${ci}-${ti}`; }
+function ensureTopic(id){ if(!state.topics[id]) state.topics[id] = { level:"red", r1:false, r2:false, notes:"", last:"" }; }
+function allTopics(){ const list=[]; materia.forEach((cat,ci)=>cat.topicos.forEach((topic,ti)=>{ const id=topicId(ci,ti); ensureTopic(id); list.push({id,categoria:cat.categoria,topic}); })); return list; }
+function topicScore(id){ ensureTopic(id); const t=state.topics[id]; let s=0; if(t.level==="yellow") s+=.4; if(t.level==="green") s+=.7; if(t.r1) s+=.15; if(t.r2) s+=.15; return Math.min(1,s); }
+function categoryProgress(catName){ const ts=allTopics().filter(t=>t.categoria===catName); return ts.length ? Math.round(ts.reduce((s,t)=>s+topicScore(t.id),0)/ts.length*100) : 0; }
+function generalProgress(){ const ts=allTopics(); return Math.round(ts.reduce((s,t)=>s+topicScore(t.id),0)/ts.length*100); }
+function gradeStats(){ const gs=state.exams.filter(e=>e.done&&!isNaN(parseFloat(e.grade))).map(e=>parseFloat(e.grade)); if(!gs.length) return null; const avg=gs.reduce((a,b)=>a+b,0)/gs.length; return {avg,best:Math.max(...gs),worst:Math.min(...gs),count:gs.length}; }
+
+async function save(){
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+  if(!currentUser) return;
+  const { error } = await supabaseClient.from("user_progress").upsert({ user_id: currentUser.id, data: state, updated_at: new Date().toISOString() });
+  if(error) console.warn("Erro ao guardar no Supabase:", error.message);
+}
+
+async function loadCloudProgress(){
+  if(!currentUser) return;
+  const { data, error } = await supabaseClient.from("user_progress").select("data").eq("user_id", currentUser.id).maybeSingle();
+  if(error){ console.warn(error.message); return; }
+  if(data?.data){ state = data.data; localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }
+  else { await save(); }
+}
+
+function showAuth(msg=""){
+  $("authScreen").classList.remove("hidden-important");
+  $("appScreen").classList.add("hidden-important");
+  $("authMsg").textContent = msg;
+}
+function showApp(){
+  $("authScreen").classList.add("hidden-important");
+  $("appScreen").classList.remove("hidden-important");
+  $("userEmailView").textContent = currentUser?.email || "";
+}
+
+async function init(){
+  const { data } = await supabaseClient.auth.getSession();
+  if(!data.session){ showAuth(); return; }
+  currentUser = data.session.user;
+  await loadCloudProgress();
+  showApp();
+  renderAll();
+}
+
+$("loginBtn").addEventListener("click", async ()=>{
+  const email=$("authEmail").value.trim(); const password=$("authPassword").value;
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if(error){ showAuth(error.message); return; }
+  currentUser = data.user;
+  await loadCloudProgress();
+  showApp(); renderAll();
+});
+
+$("signupBtn").addEventListener("click", async ()=>{
+  const email=$("authEmail").value.trim(); const password=$("authPassword").value; const code=$("inviteCode").value.trim();
+  if(code !== CREATE_ACCOUNT_CODE){ showAuth("Código de criação de conta incorreto."); return; }
+  const { data, error } = await supabaseClient.auth.signUp({ email, password });
+  if(error){ showAuth(error.message); return; }
+  if(data.user && !data.session){ showAuth("Conta criada. Verifica o email se a confirmação estiver ativa no Supabase."); return; }
+  currentUser = data.user;
+  await loadCloudProgress();
+  showApp(); renderAll();
+});
+
+$("logoutBtn").addEventListener("click", async ()=>{ await supabaseClient.auth.signOut(); currentUser=null; showAuth("Sessão terminada."); });
+
+function renderDashboard(){
+  const p=generalProgress(); $("generalProgress").textContent=p+"%"; $("generalBar").style.width=p+"%";
+  $("generalFeedback").textContent = p<25?"A começar":p<50?"A ganhar ritmo":p<75?"Bom progresso":p<100?"Reta final":"Pronto para exames";
+  $("goalView").textContent=state.goal||"—"; $("goalInput").value=state.goal||"";
+  const stats=gradeStats(); $("avgView").textContent=stats?stats.avg.toFixed(1):"—"; $("predictionView").textContent=stats?`Previsão: ${Math.max(0,stats.avg-.5).toFixed(1)} a ${Math.min(20,stats.avg+.8).toFixed(1)}`:"Faz exames para prever.";
+  if(state.goal&&stats){ const gap=parseFloat(state.goal)-stats.avg; $("goalGap").textContent=gap<=0?"Já estás acima do objetivo.":`Faltam cerca de ${gap.toFixed(1)} valores.`; } else $("goalGap").textContent="Define uma meta.";
+  $("pendingTasks").textContent=state.tasks.filter(t=>!t.done).length; $("pendingExams").textContent=state.exams.filter(e=>!e.done).length;
+  const weak=allTopics().filter(t=>state.topics[t.id].level==="red"); $("weakTopics").textContent=weak.length;
+  $("categoryCards").innerHTML=materia.map(cat=>{const cp=categoryProgress(cat.categoria); return `<div class="card"><p class="text-sm text-gray-500 font-semibold">${cat.categoria}</p><p class="text-4xl font-black mt-2">${cp}%</p><p class="text-sm text-gray-500 mt-1">${cat.desc}</p><div class="h-3 bg-gray-100 rounded-full mt-4 overflow-hidden"><div class="h-full bg-gray-900 rounded-full" style="width:${cp}%"></div></div></div>`}).join("");
+  const rec=allTopics().filter(t=>state.topics[t.id].level!=="green"||!state.topics[t.id].r2).sort((a,b)=>topicScore(a.id)-topicScore(b.id)).slice(0,5);
+  $("todayPlan").innerHTML=rec.length?rec.map(t=>`<div class="p-4 rounded-3xl bg-gray-50 border border-gray-200 flex justify-between gap-3"><div><p class="font-bold">${t.topic}</p><p class="text-sm text-gray-500">${t.categoria}</p></div><span class="text-sm bg-white border border-gray-200 px-3 py-1 rounded-full h-fit">${Math.round(topicScore(t.id)*100)}%</span></div>`).join(""):`<p class="text-gray-500">Tudo controlado. Faz um exame completo.</p>`;
+}
+
+function renderMateria(){
+  const box=$("matterList"); box.innerHTML="";
+  materia.forEach((cat,ci)=>{ const wrap=document.createElement("div"); wrap.className="card"; wrap.innerHTML=`<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5"><div><h2 class="text-2xl font-black">${cat.categoria}</h2><p class="text-gray-500">${cat.desc}</p></div><p class="text-3xl font-black">${categoryProgress(cat.categoria)}%</p></div>`;
+    cat.topicos.forEach((topic,ti)=>{ const id=topicId(ci,ti); ensureTopic(id); const d=state.topics[id]; const row=document.createElement("div"); row.className="border border-gray-200 rounded-3xl p-4 mb-3 bg-gray-50"; row.innerHTML=`<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"><div><p class="font-black text-lg">${topic}</p><p class="text-sm text-gray-500">Progresso: ${Math.round(topicScore(id)*100)}%</p></div><div class="flex flex-wrap gap-2"><button data-level="red" class="levelBtn px-3 py-2 rounded-full text-sm ${d.level==='red'?'bg-red-100 text-red-700':'bg-white border'}">Não sei</button><button data-level="yellow" class="levelBtn px-3 py-2 rounded-full text-sm ${d.level==='yellow'?'bg-yellow-100 text-yellow-700':'bg-white border'}">Mais ou menos</button><button data-level="green" class="levelBtn px-3 py-2 rounded-full text-sm ${d.level==='green'?'bg-green-100 text-green-700':'bg-white border'}">Domino</button></div></div><div class="flex flex-wrap gap-4 mt-4"><label class="flex items-center gap-2 text-sm"><input type="checkbox" class="review1" ${d.r1?'checked':''}> 1.ª revisão</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" class="review2" ${d.r2?'checked':''}> 2.ª revisão</label></div><textarea class="notes input mt-4" rows="2" placeholder="Notas pessoais...">${d.notes||''}</textarea>`;
+      row.querySelectorAll(".levelBtn").forEach(btn=>btn.addEventListener("click", async()=>{ state.topics[id].level=btn.dataset.level; state.topics[id].last=new Date().toISOString().slice(0,10); await save(); renderAll(); }));
+      row.querySelector(".review1").addEventListener("change", async e=>{ state.topics[id].r1=e.target.checked; state.topics[id].last=new Date().toISOString().slice(0,10); await save(); renderAll(); });
+      row.querySelector(".review2").addEventListener("change", async e=>{ state.topics[id].r2=e.target.checked; state.topics[id].last=new Date().toISOString().slice(0,10); await save(); renderAll(); });
+      row.querySelector(".notes").addEventListener("input", e=>{ state.topics[id].notes=e.target.value; save(); });
+      wrap.appendChild(row);
+    }); box.appendChild(wrap);
+  });
+}
+
+function renderTasks(){ const list=$("taskList"); list.innerHTML=""; if(!state.tasks.length){ list.innerHTML=`<div class="card text-gray-500">Ainda não tens tarefas.</div>`; return; } state.tasks.forEach((task,i)=>{ const div=document.createElement("div"); div.className="card flex flex-col md:flex-row md:items-center md:justify-between gap-3"; div.innerHTML=`<label class="flex items-center gap-3"><input type="checkbox" ${task.done?'checked':''}><span class="${task.done?'line-through text-gray-400':'font-semibold'}">${task.text}</span></label><div class="flex items-center gap-3"><span class="px-3 py-1 rounded-full bg-gray-100 text-sm">${task.priority}</span><button class="delete text-red-500 font-semibold">Eliminar</button></div>`; div.querySelector("input").addEventListener("change", async e=>{ state.tasks[i].done=e.target.checked; await save(); renderAll(); }); div.querySelector(".delete").addEventListener("click", async()=>{ state.tasks.splice(i,1); await save(); renderAll(); }); list.appendChild(div); }); }
+
+function renderExams(){ const todo=$("todoExams"), done=$("doneExams"); todo.innerHTML=""; done.innerHTML=""; state.exams.forEach((exam,i)=>{ const div=document.createElement("div"); div.className="border border-gray-200 rounded-3xl p-4 bg-gray-50"; div.innerHTML=`<h4 class="font-black">${exam.name}</h4><p class="text-sm text-gray-500">${exam.date||'Sem data'} ${exam.time?'· '+exam.time:''}</p><p class="text-sm mt-2">${exam.notes||'Sem observações.'}</p>${exam.done?`<p class="mt-3 font-bold">Nota: ${exam.grade||'Sem nota'}</p>`:`<div class="flex gap-2 mt-3"><input class="input gradeNow" type="number" min="0" max="20" step="0.1" placeholder="Nota"><button class="btn finish">Feito</button></div>`}<button class="delete mt-3 text-red-500 font-semibold">Eliminar</button>`; if(!exam.done){ div.querySelector(".finish").addEventListener("click", async()=>{ state.exams[i].done=true; state.exams[i].grade=div.querySelector(".gradeNow").value||exam.grade||""; await save(); renderAll(); }); } div.querySelector(".delete").addEventListener("click", async()=>{ state.exams.splice(i,1); await save(); renderAll(); }); exam.done?done.appendChild(div):todo.appendChild(div); }); if(!todo.innerHTML) todo.innerHTML=`<p class="text-gray-500">Nenhum exame por fazer.</p>`; if(!done.innerHTML) done.innerHTML=`<p class="text-gray-500">Nenhum exame feito.</p>`; }
+
+function renderStats(){ const stats=gradeStats(); $("statAvg").textContent=stats?stats.avg.toFixed(1):"—"; $("statBest").textContent=stats?stats.best.toFixed(1):"—"; $("statWorst").textContent=stats?stats.worst.toFixed(1):"—"; $("statDoneExams").textContent=stats?stats.count:"0"; const doneExams=state.exams.filter(e=>e.done&&!isNaN(parseFloat(e.grade))); $("gradeEvolution").innerHTML=doneExams.length?doneExams.map(e=>{const g=parseFloat(e.grade), w=Math.min(100,Math.round(g/20*100)); return `<div><div class="flex justify-between text-sm mb-1"><span>${e.name}</span><strong>${g.toFixed(1)}</strong></div><div class="h-3 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-gray-900 rounded-full" style="width:${w}%"></div></div></div>`}).join(""):`<p class="text-gray-500">Ainda não há exames feitos.</p>`; const weak=allTopics().filter(t=>state.topics[t.id].level!=="green"||!state.topics[t.id].r2).sort((a,b)=>topicScore(a.id)-topicScore(b.id)).slice(0,10); $("weakList").innerHTML=weak.length?weak.map(t=>`<div class="p-3 rounded-2xl bg-gray-50 border border-gray-200 flex justify-between"><span>${t.topic}</span><strong>${Math.round(topicScore(t.id)*100)}%</strong></div>`).join(""):`<p class="text-gray-500">Sem tópicos fracos.</p>`; }
+function renderAll(){ allTopics(); renderDashboard(); renderMateria(); renderTasks(); renderExams(); renderStats(); }
+
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{ document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); document.querySelectorAll(".tabContent").forEach(s=>s.classList.add("hidden")); $(btn.dataset.tab).classList.remove("hidden"); }));
+$("saveGoal").addEventListener("click", async()=>{ state.goal=$("goalInput").value; await save(); renderAll(); });
+$("taskForm").addEventListener("submit", async e=>{ e.preventDefault(); const text=$("taskInput").value.trim(); if(!text) return; state.tasks.push({ text, priority:$("taskPriority").value, done:false }); $("taskInput").value=""; await save(); renderAll(); });
+$("examForm").addEventListener("submit", async e=>{ e.preventDefault(); const name=$("examName").value.trim(); if(!name) return; state.exams.push({ name, date:$("examDate").value, grade:$("examGrade").value, time:$("examTime").value, notes:$("examNotes").value, done:!!$("examGrade").value }); ["examName","examDate","examGrade","examTime","examNotes"].forEach(id=>$(id).value=""); await save(); renderAll(); });
+$("resetBtn").addEventListener("click", async()=>{ if(confirm("Apagar os dados desta conta?")){ state={goal:"",topics:{},tasks:[],exams:[]}; await save(); renderAll(); } });
+$("exportBtn").addEventListener("click",()=>{ const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="progresso-portugues.json"; a.click(); URL.revokeObjectURL(a.href); });
+$("importFile").addEventListener("change", e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=async ev=>{ try{ const imported=JSON.parse(ev.target.result); if(confirm("Substituir os dados desta conta pelo JSON importado?")){ state=imported; await save(); renderAll(); } }catch{ alert("JSON inválido."); } }; r.readAsText(f); });
+
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("service-worker.js").catch(()=>{}); }
+init();
 </script>
 </body>
 </html>
