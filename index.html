@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Estudo Português · Supabase</title>
+  <title>Estudo Português</title>
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#f8fafc">
   <style>
     body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     .card { background:white; border:1px solid #e5e7eb; border-radius:28px; padding:24px; box-shadow:0 8px 30px rgba(15,23,42,.04); }
@@ -15,40 +15,36 @@
     .btn { border-radius:18px; padding:12px 16px; font-weight:700; background:#111827; color:white; }
     .btn-soft { border-radius:18px; padding:10px 14px; background:#f3f4f6; color:#374151; font-weight:600; }
     .tab.active { background:#111827; color:white; }
-    .hidden-important { display:none !important; }
   </style>
 </head>
 <body class="bg-gray-50 text-gray-900">
-
 <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
   <div class="card max-w-md w-full">
-    <p class="text-sm text-gray-500 font-semibold">Exame Nacional de Português</p>
-    <h1 class="text-4xl font-black mt-1 mb-2">Entrar</h1>
-    <p class="text-gray-500 mb-6">O progresso fica sincronizado na tua conta Supabase.</p>
+    <h1 class="text-4xl font-black mb-2">Português</h1>
+    <p class="text-gray-500 mb-6">Entra para sincronizar o progresso entre dispositivos.</p>
+
+    <div id="authMessage" class="hidden mb-4 p-3 rounded-2xl bg-gray-100 text-sm"></div>
 
     <div class="space-y-3">
-      <input id="authEmail" type="email" class="input" placeholder="Email">
-      <input id="authPassword" type="password" class="input" placeholder="Password">
-      <input id="inviteCode" type="password" class="input" placeholder="Código para criar conta">
+      <input id="emailInput" class="input" type="email" placeholder="Email" />
+      <input id="passwordInput" class="input" type="password" placeholder="Password" />
+      <input id="createCodeInput" class="input" placeholder="Código de criação de conta" />
+      <button id="loginBtn" class="btn w-full">Entrar</button>
+      <button id="signupBtn" class="btn-soft w-full">Criar conta com código</button>
     </div>
 
-    <div class="grid grid-cols-2 gap-3 mt-5">
-      <button id="loginBtn" class="btn">Entrar</button>
-      <button id="signupBtn" class="btn-soft">Criar conta</button>
-    </div>
-
-    <p id="authMsg" class="text-sm text-red-500 mt-4"></p>
-    <p class="text-xs text-gray-400 mt-5">Para criar contas, usa o código definido no ficheiro HTML.</p>
+    <p class="text-xs text-gray-400 mt-5">Código atual: <strong>PORTUGUES2026</strong>. Podes mudar no ficheiro HTML.</p>
   </div>
 </div>
 
-<div id="appScreen" class="hidden-important max-w-7xl mx-auto p-4 md:p-8">
+<div id="appScreen" class="hidden max-w-7xl mx-auto p-4 md:p-8">
   <header class="mb-8">
     <div class="card flex flex-col md:flex-row md:items-center md:justify-between gap-5">
       <div>
         <p class="text-sm text-gray-500 font-semibold">Preparação para o Exame Nacional</p>
         <h1 class="text-3xl md:text-5xl font-black tracking-tight mt-1">Português</h1>
-        <p id="userEmailView" class="text-sm text-gray-400 mt-2"></p>
+        <p id="userEmailView" class="text-sm text-gray-500 mt-2"></p>
+        <p id="syncStatus" class="text-xs text-gray-400 mt-1">A iniciar...</p>
       </div>
       <div class="flex flex-col sm:flex-row gap-3">
         <input id="goalInput" type="number" min="0" max="20" step="0.1" class="input w-40" placeholder="Objetivo ex: 17">
@@ -77,152 +73,378 @@
             </div>
             <span id="generalFeedback" class="px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-sm">A começar</span>
           </div>
-          <div class="h-4 bg-gray-100 rounded-full overflow-hidden"><div id="generalBar" class="h-full bg-gray-900 rounded-full" style="width:0%"></div></div>
+          <div class="h-4 bg-gray-100 rounded-full overflow-hidden">
+            <div id="generalBar" class="h-full bg-gray-900 rounded-full" style="width:0%"></div>
+          </div>
         </div>
-        <div class="card"><p class="text-sm text-gray-500 font-semibold">Objetivo</p><p class="text-4xl font-black mt-2"><span id="goalView">—</span></p><p id="goalGap" class="text-sm text-gray-500 mt-2">Define uma meta.</p></div>
-        <div class="card"><p class="text-sm text-gray-500 font-semibold">Média exames</p><p class="text-4xl font-black mt-2"><span id="avgView">—</span></p><p id="predictionView" class="text-sm text-gray-500 mt-2">Sem dados.</p></div>
+        <div class="card">
+          <p class="text-sm text-gray-500 font-semibold">Objetivo</p>
+          <p class="text-4xl font-black mt-2"><span id="goalView">—</span></p>
+          <p id="goalGap" class="text-sm text-gray-500 mt-2">Define uma meta.</p>
+        </div>
+        <div class="card">
+          <p class="text-sm text-gray-500 font-semibold">Média exames</p>
+          <p class="text-4xl font-black mt-2"><span id="avgView">—</span></p>
+          <p id="predictionView" class="text-sm text-gray-500 mt-2">Sem dados.</p>
+        </div>
       </div>
       <div class="grid md:grid-cols-3 gap-5 mb-6" id="categoryCards"></div>
       <div class="grid md:grid-cols-3 gap-5">
-        <div class="card md:col-span-2"><h2 class="text-2xl font-black mb-4">O que estudar hoje</h2><div id="todayPlan" class="space-y-3"></div></div>
-        <div class="card"><h2 class="text-2xl font-black mb-4">Resumo rápido</h2><div class="space-y-4"><div><p class="text-gray-500 text-sm">Tarefas pendentes</p><p id="pendingTasks" class="text-3xl font-black">0</p></div><div><p class="text-gray-500 text-sm">Exames por fazer</p><p id="pendingExams" class="text-3xl font-black">0</p></div><div><p class="text-gray-500 text-sm">Tópicos fracos</p><p id="weakTopics" class="text-3xl font-black">0</p></div></div></div>
+        <div class="card md:col-span-2">
+          <h2 class="text-2xl font-black mb-4">O que estudar hoje</h2>
+          <div id="todayPlan" class="space-y-3"></div>
+        </div>
+        <div class="card">
+          <h2 class="text-2xl font-black mb-4">Resumo rápido</h2>
+          <div class="space-y-4">
+            <div><p class="text-gray-500 text-sm">Tarefas pendentes</p><p id="pendingTasks" class="text-3xl font-black">0</p></div>
+            <div><p class="text-gray-500 text-sm">Exames por fazer</p><p id="pendingExams" class="text-3xl font-black">0</p></div>
+            <div><p class="text-gray-500 text-sm">Tópicos fracos</p><p id="weakTopics" class="text-3xl font-black">0</p></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="materia" class="tabContent hidden"><div class="card mb-6"><h2 class="text-3xl font-black">Matéria</h2><p class="text-gray-500 mt-2">Cada tópico tem domínio, duas revisões e notas pessoais.</p></div><div id="matterList" class="space-y-6"></div></section>
+    <section id="materia" class="tabContent hidden">
+      <div class="card mb-6"><h2 class="text-3xl font-black">Matéria</h2><p class="text-gray-500 mt-2">Cada tópico tem domínio, duas revisões e notas pessoais.</p></div>
+      <div id="matterList" class="space-y-6"></div>
+    </section>
 
-    <section id="tarefas" class="tabContent hidden"><div class="card mb-6"><h2 class="text-3xl font-black mb-4">Tarefas</h2><form id="taskForm" class="grid md:grid-cols-4 gap-3"><input id="taskInput" class="input md:col-span-2" placeholder="Ex: Fazer exame de 2023 1.ª fase"><select id="taskPriority" class="input"><option>Alta</option><option selected>Média</option><option>Baixa</option></select><button class="btn">Adicionar</button></form></div><div id="taskList" class="space-y-3"></div></section>
+    <section id="tarefas" class="tabContent hidden">
+      <div class="card mb-6">
+        <h2 class="text-3xl font-black mb-4">Tarefas</h2>
+        <form id="taskForm" class="grid md:grid-cols-4 gap-3">
+          <input id="taskInput" class="input md:col-span-2" placeholder="Ex: Fazer exame de 2023 1.ª fase">
+          <select id="taskPriority" class="input"><option>Alta</option><option selected>Média</option><option>Baixa</option></select>
+          <button class="btn">Adicionar</button>
+        </form>
+      </div>
+      <div id="taskList" class="space-y-3"></div>
+    </section>
 
-    <section id="exames" class="tabContent hidden"><div class="card mb-6"><h2 class="text-3xl font-black mb-4">Exames</h2><form id="examForm" class="grid md:grid-cols-5 gap-3"><input id="examName" class="input" placeholder="Nome do exame"><input id="examDate" type="date" class="input"><input id="examGrade" type="number" min="0" max="20" step="0.1" class="input" placeholder="Nota"><input id="examTime" class="input" placeholder="Tempo: ex 120 min"><button class="btn">Adicionar</button><textarea id="examNotes" class="input md:col-span-5" placeholder="Observações: gestão de tempo, escrita, interpretação..."></textarea></form></div><div class="grid md:grid-cols-2 gap-6"><div class="card"><h3 class="text-xl font-black mb-4">Por fazer</h3><div id="todoExams" class="space-y-3"></div></div><div class="card"><h3 class="text-xl font-black mb-4">Já feitos</h3><div id="doneExams" class="space-y-3"></div></div></div></section>
+    <section id="exames" class="tabContent hidden">
+      <div class="card mb-6">
+        <h2 class="text-3xl font-black mb-4">Exames</h2>
+        <form id="examForm" class="grid md:grid-cols-5 gap-3">
+          <input id="examName" class="input" placeholder="Nome do exame">
+          <input id="examDate" type="date" class="input">
+          <input id="examGrade" type="number" min="0" max="20" step="0.1" class="input" placeholder="Nota">
+          <input id="examTime" class="input" placeholder="Tempo: ex 120 min">
+          <button class="btn">Adicionar</button>
+          <textarea id="examNotes" class="input md:col-span-5" placeholder="Observações"></textarea>
+        </form>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="card"><h3 class="text-xl font-black mb-4">Por fazer</h3><div id="todoExams" class="space-y-3"></div></div>
+        <div class="card"><h3 class="text-xl font-black mb-4">Já feitos</h3><div id="doneExams" class="space-y-3"></div></div>
+      </div>
+    </section>
 
-    <section id="stats" class="tabContent hidden"><div class="grid md:grid-cols-4 gap-5 mb-6"><div class="card"><p class="text-sm text-gray-500">Média</p><p id="statAvg" class="text-4xl font-black">—</p></div><div class="card"><p class="text-sm text-gray-500">Melhor nota</p><p id="statBest" class="text-4xl font-black">—</p></div><div class="card"><p class="text-sm text-gray-500">Pior nota</p><p id="statWorst" class="text-4xl font-black">—</p></div><div class="card"><p class="text-sm text-gray-500">Exames feitos</p><p id="statDoneExams" class="text-4xl font-black">0</p></div></div><div class="grid md:grid-cols-2 gap-6"><div class="card"><h2 class="text-2xl font-black mb-4">Evolução das notas</h2><div id="gradeEvolution" class="space-y-3"></div></div><div class="card"><h2 class="text-2xl font-black mb-4">Tópicos mais fracos</h2><div id="weakList" class="space-y-3"></div></div></div><div class="mt-6 flex flex-wrap gap-3"><button id="exportBtn" class="btn-soft">Exportar JSON</button><label class="btn-soft cursor-pointer">Importar JSON<input id="importFile" type="file" accept=".json" class="hidden"></label><button id="resetBtn" class="btn-soft text-red-600">Apagar dados desta conta</button></div></section>
+    <section id="stats" class="tabContent hidden">
+      <div class="grid md:grid-cols-4 gap-5 mb-6">
+        <div class="card"><p class="text-sm text-gray-500">Média</p><p id="statAvg" class="text-4xl font-black">—</p></div>
+        <div class="card"><p class="text-sm text-gray-500">Melhor nota</p><p id="statBest" class="text-4xl font-black">—</p></div>
+        <div class="card"><p class="text-sm text-gray-500">Pior nota</p><p id="statWorst" class="text-4xl font-black">—</p></div>
+        <div class="card"><p class="text-sm text-gray-500">Exames feitos</p><p id="statDoneExams" class="text-4xl font-black">0</p></div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="card"><h2 class="text-2xl font-black mb-4">Evolução das notas</h2><div id="gradeEvolution" class="space-y-3"></div></div>
+        <div class="card"><h2 class="text-2xl font-black mb-4">Tópicos mais fracos</h2><div id="weakList" class="space-y-3"></div></div>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button id="forceSyncBtn" class="btn-soft">Forçar sincronização</button>
+        <button id="resetBtn" class="btn-soft text-red-600">Apagar dados locais</button>
+      </div>
+    </section>
   </main>
 </div>
 
 <script>
 const SUPABASE_URL = "https://wjvgdtvapqiverheavok.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndqdmdkdHZhcHFpdmVyaGVhdm9rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNDM4MDMsImV4cCI6MjA5NTkxOTgwM30.cS4UUDFB_T77b2aNWrb6UvxIbBrY1Q9GoaxKs3NbTCk";
-const CREATE_ACCOUNT_CODE = "PORTUGUES2026"; // muda este código se quiseres
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const LOCAL_KEY = "portuguesV4_supabase";
-let currentUser = null;
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndqdmdkdHZhcHFpdmVyaGVhdm9rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNDM4MDMsImV4cCI6MjA5NTkxOTgwM30.cS4UUDFB_T77b2aNWrb6UvxIbBrY1Q9GoaxKs3NbTCk";
+const CREATE_ACCOUNT_CODE = "PORTUGUES2026";
+const STORAGE_KEY = "portuguesV4";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const materia = [
-  { categoria:"Gramática", desc:"Gramática, sintaxe, semântica e funcionamento da língua.", topicos:["Fenómenos fonéticos","Atos ilocutórios","Orações coordenadas","Orações subordinadas adverbiais","Orações subordinadas adjetivas relativas","Orações subordinadas substantivas","Funções sintáticas","Classes e subclasses de palavras","Flexão verbal","Valor temporal","Valor aspetual","Valor modal","Coesão e coerência textual","Deixis","Arcaísmos e neologismos","Relações semânticas entre palavras","Formação de palavras regulares","Formação de palavras irregulares","Reprodução do discurso"] },
-  { categoria:"Escrita", desc:"Textos, estrutura, argumentação e recursos expressivos.", topicos:["Marcadores e conectores discursivos","Apreciação crítica ⭐","Exposição sobre um tema","Artigo / Texto de opinião ⭐","Cartoon","Discurso político","Relato de viagem","Síntese","Debate","Reportagem","Recursos expressivos ⭐"] },
-  { categoria:"Leitura", desc:"Autores e obras literárias essenciais.", topicos:["Poesia trovadoresca","Fernão Lopes, Crónica de D. João I","Gil Vicente","Camões lírico","Os Lusíadas","Padre António Vieira","Frei Luís de Sousa","Amor de Perdição / Viagens na Minha Terra / A Abóbada","Os Maias / A Ilustre Casa de Ramires","Antero de Quental","Cesário Verde","Fernando Pessoa ortónimo","Heterónimos: Caeiro, Reis e Campos","Mensagem","Contos","Poetas contemporâneos","Saramago"] }
+  { categoria: "Gramática", desc: "Gramática, sintaxe, semântica e funcionamento da língua.", topicos: ["Fenómenos fonéticos","Atos ilocutórios","Orações coordenadas","Orações subordinadas adverbiais","Orações subordinadas adjetivas relativas","Orações subordinadas substantivas","Funções sintáticas","Classes e subclasses de palavras","Flexão verbal","Valor temporal","Valor aspetual","Valor modal","Coesão e coerência textual","Deixis","Arcaísmos e neologismos","Relações semânticas entre palavras","Formação de palavras regulares","Formação de palavras irregulares","Reprodução do discurso"] },
+  { categoria: "Escrita", desc: "Textos, estrutura, argumentação e recursos expressivos.", topicos: ["Marcadores e conectores discursivos","Apreciação crítica ⭐","Exposição sobre um tema","Artigo / Texto de opinião ⭐","Cartoon","Discurso político","Relato de viagem","Síntese","Debate","Reportagem","Recursos expressivos ⭐"] },
+  { categoria: "Leitura", desc: "Autores e obras literárias essenciais.", topicos: ["Poesia trovadoresca","Fernão Lopes, Crónica de D. João I","Gil Vicente","Camões lírico","Os Lusíadas","Padre António Vieira","Frei Luís de Sousa","Amor de Perdição / Viagens na Minha Terra / A Abóbada","Os Maias / A Ilustre Casa de Ramires","Antero de Quental","Cesário Verde","Fernando Pessoa ortónimo","Heterónimos: Caeiro, Reis e Campos","Mensagem","Contos","Poetas contemporâneos","Saramago"] }
 ];
 
+const defaultState = { goal: "", topics: {}, tasks: [], exams: [] };
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultState);
+let currentUser = null;
+
 const $ = id => document.getElementById(id);
-let state = JSON.parse(localStorage.getItem(LOCAL_KEY)) || { goal:"", topics:{}, tasks:[], exams:[] };
 
-function topicId(ci, ti){ return `${ci}-${ti}`; }
-function ensureTopic(id){ if(!state.topics[id]) state.topics[id] = { level:"red", r1:false, r2:false, notes:"", last:"" }; }
-function allTopics(){ const list=[]; materia.forEach((cat,ci)=>cat.topicos.forEach((topic,ti)=>{ const id=topicId(ci,ti); ensureTopic(id); list.push({id,categoria:cat.categoria,topic}); })); return list; }
-function topicScore(id){ ensureTopic(id); const t=state.topics[id]; let s=0; if(t.level==="yellow") s+=.4; if(t.level==="green") s+=.7; if(t.r1) s+=.15; if(t.r2) s+=.15; return Math.min(1,s); }
-function categoryProgress(catName){ const ts=allTopics().filter(t=>t.categoria===catName); return ts.length ? Math.round(ts.reduce((s,t)=>s+topicScore(t.id),0)/ts.length*100) : 0; }
-function generalProgress(){ const ts=allTopics(); return Math.round(ts.reduce((s,t)=>s+topicScore(t.id),0)/ts.length*100); }
-function gradeStats(){ const gs=state.exams.filter(e=>e.done&&!isNaN(parseFloat(e.grade))).map(e=>parseFloat(e.grade)); if(!gs.length) return null; const avg=gs.reduce((a,b)=>a+b,0)/gs.length; return {avg,best:Math.max(...gs),worst:Math.min(...gs),count:gs.length}; }
-
-async function save(){
-  localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-  if(!currentUser) return;
-  const { error } = await supabaseClient.from("user_progress").upsert({ user_id: currentUser.id, data: state, updated_at: new Date().toISOString() });
-  if(error) console.warn("Erro ao guardar no Supabase:", error.message);
+function showAuthMessage(msg, isError = false) {
+  const el = $("authMessage");
+  el.classList.remove("hidden");
+  el.textContent = msg;
+  el.className = `mb-4 p-3 rounded-2xl text-sm ${isError ? "bg-red-50 text-red-700" : "bg-gray-100 text-gray-700"}`;
 }
 
-async function loadCloudProgress(){
-  if(!currentUser) return;
-  const { data, error } = await supabaseClient.from("user_progress").select("data").eq("user_id", currentUser.id).maybeSingle();
-  if(error){ console.warn(error.message); return; }
-  if(data?.data){ state = data.data; localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }
-  else { await save(); }
+function setSyncStatus(msg, isError = false) {
+  const el = $("syncStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `text-xs mt-1 ${isError ? "text-red-500" : "text-gray-400"}`;
 }
 
-function showAuth(msg=""){
-  $("authScreen").classList.remove("hidden-important");
-  $("appScreen").classList.add("hidden-important");
-  $("authMsg").textContent = msg;
-}
-function showApp(){
-  $("authScreen").classList.add("hidden-important");
-  $("appScreen").classList.remove("hidden-important");
-  $("userEmailView").textContent = currentUser?.email || "";
+async function getCurrentUser() {
+  const { data, error } = await supabaseClient.auth.getUser();
+  if (error) return null;
+  return data.user;
 }
 
-async function init(){
-  const { data } = await supabaseClient.auth.getSession();
-  if(!data.session){ showAuth(); return; }
-  currentUser = data.session.user;
-  await loadCloudProgress();
-  showApp();
-  renderAll();
+async function loadProgressFromSupabase() {
+  const user = await getCurrentUser();
+  if (!user) return;
+  currentUser = user;
+
+  const { data, error } = await supabaseClient
+    .from("user_progress")
+    .select("data")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erro ao carregar Supabase:", error);
+    setSyncStatus("Erro ao carregar da cloud: " + error.message, true);
+    return;
+  }
+
+  if (data && data.data) {
+    state = data.data;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    setSyncStatus("Progresso carregado da cloud.");
+  } else {
+    const { error: insertError } = await supabaseClient
+      .from("user_progress")
+      .insert({
+        user_id: user.id,
+        data: state,
+        updated_at: new Date().toISOString()
+      });
+
+    if (insertError) {
+      console.error("Erro ao criar linha inicial:", insertError);
+      setSyncStatus("Erro ao criar progresso na cloud: " + insertError.message, true);
+    } else {
+      setSyncStatus("Progresso inicial criado na cloud.");
+    }
+  }
 }
 
-$("loginBtn").addEventListener("click", async ()=>{
-  const email=$("authEmail").value.trim(); const password=$("authPassword").value;
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-  if(error){ showAuth(error.message); return; }
-  currentUser = data.user;
-  await loadCloudProgress();
-  showApp(); renderAll();
-});
+async function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
-$("signupBtn").addEventListener("click", async ()=>{
-  const email=$("authEmail").value.trim(); const password=$("authPassword").value; const code=$("inviteCode").value.trim();
-  if(code !== CREATE_ACCOUNT_CODE){ showAuth("Código de criação de conta incorreto."); return; }
-  const { data, error } = await supabaseClient.auth.signUp({ email, password });
-  if(error){ showAuth(error.message); return; }
-  if(data.user && !data.session){ showAuth("Conta criada. Verifica o email se a confirmação estiver ativa no Supabase."); return; }
-  currentUser = data.user;
-  await loadCloudProgress();
-  showApp(); renderAll();
-});
+  const user = currentUser || await getCurrentUser();
+  if (!user) {
+    setSyncStatus("Guardado apenas localmente. Sem sessão.", true);
+    return;
+  }
+  currentUser = user;
 
-$("logoutBtn").addEventListener("click", async ()=>{ await supabaseClient.auth.signOut(); currentUser=null; showAuth("Sessão terminada."); });
+  const { error } = await supabaseClient
+    .from("user_progress")
+    .upsert({
+      user_id: user.id,
+      data: state,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
 
-function renderDashboard(){
-  const p=generalProgress(); $("generalProgress").textContent=p+"%"; $("generalBar").style.width=p+"%";
-  $("generalFeedback").textContent = p<25?"A começar":p<50?"A ganhar ritmo":p<75?"Bom progresso":p<100?"Reta final":"Pronto para exames";
-  $("goalView").textContent=state.goal||"—"; $("goalInput").value=state.goal||"";
-  const stats=gradeStats(); $("avgView").textContent=stats?stats.avg.toFixed(1):"—"; $("predictionView").textContent=stats?`Previsão: ${Math.max(0,stats.avg-.5).toFixed(1)} a ${Math.min(20,stats.avg+.8).toFixed(1)}`:"Faz exames para prever.";
-  if(state.goal&&stats){ const gap=parseFloat(state.goal)-stats.avg; $("goalGap").textContent=gap<=0?"Já estás acima do objetivo.":`Faltam cerca de ${gap.toFixed(1)} valores.`; } else $("goalGap").textContent="Define uma meta.";
-  $("pendingTasks").textContent=state.tasks.filter(t=>!t.done).length; $("pendingExams").textContent=state.exams.filter(e=>!e.done).length;
-  const weak=allTopics().filter(t=>state.topics[t.id].level==="red"); $("weakTopics").textContent=weak.length;
-  $("categoryCards").innerHTML=materia.map(cat=>{const cp=categoryProgress(cat.categoria); return `<div class="card"><p class="text-sm text-gray-500 font-semibold">${cat.categoria}</p><p class="text-4xl font-black mt-2">${cp}%</p><p class="text-sm text-gray-500 mt-1">${cat.desc}</p><div class="h-3 bg-gray-100 rounded-full mt-4 overflow-hidden"><div class="h-full bg-gray-900 rounded-full" style="width:${cp}%"></div></div></div>`}).join("");
-  const rec=allTopics().filter(t=>state.topics[t.id].level!=="green"||!state.topics[t.id].r2).sort((a,b)=>topicScore(a.id)-topicScore(b.id)).slice(0,5);
-  $("todayPlan").innerHTML=rec.length?rec.map(t=>`<div class="p-4 rounded-3xl bg-gray-50 border border-gray-200 flex justify-between gap-3"><div><p class="font-bold">${t.topic}</p><p class="text-sm text-gray-500">${t.categoria}</p></div><span class="text-sm bg-white border border-gray-200 px-3 py-1 rounded-full h-fit">${Math.round(topicScore(t.id)*100)}%</span></div>`).join(""):`<p class="text-gray-500">Tudo controlado. Faz um exame completo.</p>`;
+  if (error) {
+    console.error("Erro ao guardar no Supabase:", error);
+    setSyncStatus("Erro ao guardar na cloud: " + error.message, true);
+    alert("Erro ao guardar no Supabase: " + error.message);
+  } else {
+    setSyncStatus("Guardado na cloud: " + new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }));
+  }
 }
 
-function renderMateria(){
-  const box=$("matterList"); box.innerHTML="";
-  materia.forEach((cat,ci)=>{ const wrap=document.createElement("div"); wrap.className="card"; wrap.innerHTML=`<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5"><div><h2 class="text-2xl font-black">${cat.categoria}</h2><p class="text-gray-500">${cat.desc}</p></div><p class="text-3xl font-black">${categoryProgress(cat.categoria)}%</p></div>`;
-    cat.topicos.forEach((topic,ti)=>{ const id=topicId(ci,ti); ensureTopic(id); const d=state.topics[id]; const row=document.createElement("div"); row.className="border border-gray-200 rounded-3xl p-4 mb-3 bg-gray-50"; row.innerHTML=`<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"><div><p class="font-black text-lg">${topic}</p><p class="text-sm text-gray-500">Progresso: ${Math.round(topicScore(id)*100)}%</p></div><div class="flex flex-wrap gap-2"><button data-level="red" class="levelBtn px-3 py-2 rounded-full text-sm ${d.level==='red'?'bg-red-100 text-red-700':'bg-white border'}">Não sei</button><button data-level="yellow" class="levelBtn px-3 py-2 rounded-full text-sm ${d.level==='yellow'?'bg-yellow-100 text-yellow-700':'bg-white border'}">Mais ou menos</button><button data-level="green" class="levelBtn px-3 py-2 rounded-full text-sm ${d.level==='green'?'bg-green-100 text-green-700':'bg-white border'}">Domino</button></div></div><div class="flex flex-wrap gap-4 mt-4"><label class="flex items-center gap-2 text-sm"><input type="checkbox" class="review1" ${d.r1?'checked':''}> 1.ª revisão</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" class="review2" ${d.r2?'checked':''}> 2.ª revisão</label></div><textarea class="notes input mt-4" rows="2" placeholder="Notas pessoais...">${d.notes||''}</textarea>`;
-      row.querySelectorAll(".levelBtn").forEach(btn=>btn.addEventListener("click", async()=>{ state.topics[id].level=btn.dataset.level; state.topics[id].last=new Date().toISOString().slice(0,10); await save(); renderAll(); }));
-      row.querySelector(".review1").addEventListener("change", async e=>{ state.topics[id].r1=e.target.checked; state.topics[id].last=new Date().toISOString().slice(0,10); await save(); renderAll(); });
-      row.querySelector(".review2").addEventListener("change", async e=>{ state.topics[id].r2=e.target.checked; state.topics[id].last=new Date().toISOString().slice(0,10); await save(); renderAll(); });
-      row.querySelector(".notes").addEventListener("input", e=>{ state.topics[id].notes=e.target.value; save(); });
-      wrap.appendChild(row);
-    }); box.appendChild(wrap);
+async function signIn() {
+  const email = $("emailInput").value.trim();
+  const password = $("passwordInput").value;
+  if (!email || !password) return showAuthMessage("Preenche email e password.", true);
+
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) return showAuthMessage(error.message, true);
+  await init();
+}
+
+async function signUp() {
+  const email = $("emailInput").value.trim();
+  const password = $("passwordInput").value;
+  const code = $("createCodeInput").value.trim();
+  if (code !== CREATE_ACCOUNT_CODE) return showAuthMessage("Código de criação de conta incorreto.", true);
+  if (!email || !password) return showAuthMessage("Preenche email e password.", true);
+
+  const { error } = await supabaseClient.auth.signUp({ email, password });
+  if (error) return showAuthMessage(error.message, true);
+
+  showAuthMessage("Conta criada. Se o Supabase pedir confirmação por email, confirma antes de entrar.");
+  await supabaseClient.auth.signInWithPassword({ email, password });
+  await init();
+}
+
+async function signOut() {
+  await supabaseClient.auth.signOut();
+  currentUser = null;
+  location.reload();
+}
+
+function topicId(catIndex, topicIndex) { return `${catIndex}-${topicIndex}`; }
+function ensureTopic(id) {
+  if (!state.topics) state.topics = {};
+  if (!state.topics[id]) state.topics[id] = { level: "red", r1: false, r2: false, notes: "", last: "" };
+}
+function allTopics() {
+  const list = [];
+  materia.forEach((cat, ci) => cat.topicos.forEach((topic, ti) => {
+    const id = topicId(ci, ti); ensureTopic(id); list.push({ id, categoria: cat.categoria, topic });
+  }));
+  return list;
+}
+function topicScore(id) {
+  ensureTopic(id); const t = state.topics[id]; let score = 0;
+  if (t.level === "yellow") score += 0.4;
+  if (t.level === "green") score += 0.7;
+  if (t.r1) score += 0.15;
+  if (t.r2) score += 0.15;
+  return Math.min(1, score);
+}
+function categoryProgress(catName) {
+  const topics = allTopics().filter(t => t.categoria === catName);
+  const score = topics.reduce((s, t) => s + topicScore(t.id), 0);
+  return topics.length ? Math.round((score / topics.length) * 100) : 0;
+}
+function generalProgress() {
+  const topics = allTopics();
+  return Math.round((topics.reduce((s, t) => s + topicScore(t.id), 0) / topics.length) * 100);
+}
+function gradeStats() {
+  const grades = (state.exams || []).filter(e => e.done && !isNaN(parseFloat(e.grade))).map(e => parseFloat(e.grade));
+  if (!grades.length) return null;
+  const avg = grades.reduce((a,b) => a+b, 0) / grades.length;
+  return { avg, best: Math.max(...grades), worst: Math.min(...grades), count: grades.length };
+}
+
+function renderDashboard() {
+  const progress = generalProgress();
+  $("generalProgress").textContent = progress + "%";
+  $("generalBar").style.width = progress + "%";
+  $("generalFeedback").textContent = progress < 25 ? "A começar" : progress < 50 ? "A ganhar ritmo" : progress < 75 ? "Bom progresso" : progress < 100 ? "Reta final" : "Pronto";
+  $("goalView").textContent = state.goal || "—";
+  $("goalInput").value = state.goal || "";
+  const stats = gradeStats();
+  $("avgView").textContent = stats ? stats.avg.toFixed(1) : "—";
+  $("predictionView").textContent = stats ? `Previsão: ${Math.max(0, stats.avg - .5).toFixed(1)} a ${Math.min(20, stats.avg + .8).toFixed(1)}` : "Faz exames para prever.";
+  $("goalGap").textContent = state.goal && stats ? ((parseFloat(state.goal)-stats.avg)<=0 ? "Já estás acima do objetivo." : `Faltam cerca de ${(parseFloat(state.goal)-stats.avg).toFixed(1)} valores.`) : "Define uma meta.";
+  $("pendingTasks").textContent = (state.tasks || []).filter(t => !t.done).length;
+  $("pendingExams").textContent = (state.exams || []).filter(e => !e.done).length;
+  $("weakTopics").textContent = allTopics().filter(t => state.topics[t.id].level === "red").length;
+
+  $("categoryCards").innerHTML = materia.map(cat => {
+    const p = categoryProgress(cat.categoria);
+    return `<div class="card"><p class="text-sm text-gray-500 font-semibold">${cat.categoria}</p><p class="text-4xl font-black mt-2">${p}%</p><p class="text-sm text-gray-500 mt-1">${cat.desc}</p><div class="h-3 bg-gray-100 rounded-full mt-4 overflow-hidden"><div class="h-full bg-gray-900 rounded-full" style="width:${p}%"></div></div></div>`;
+  }).join("");
+
+  const recommendations = allTopics().filter(t => state.topics[t.id].level !== "green" || !state.topics[t.id].r2).sort((a,b) => topicScore(a.id) - topicScore(b.id)).slice(0,5);
+  $("todayPlan").innerHTML = recommendations.length ? recommendations.map(t => `<div class="p-4 rounded-3xl bg-gray-50 border border-gray-200 flex justify-between gap-3"><div><p class="font-bold">${t.topic}</p><p class="text-sm text-gray-500">${t.categoria}</p></div><span class="text-sm bg-white border border-gray-200 px-3 py-1 rounded-full h-fit">${Math.round(topicScore(t.id)*100)}%</span></div>`).join("") : `<p class="text-gray-500">Tudo bastante controlado. Faz um exame completo.</p>`;
+}
+
+function renderMateria() {
+  const box = $("matterList"); box.innerHTML = "";
+  materia.forEach((cat, ci) => {
+    const wrapper = document.createElement("div"); wrapper.className = "card";
+    wrapper.innerHTML = `<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5"><div><h2 class="text-2xl font-black">${cat.categoria}</h2><p class="text-gray-500">${cat.desc}</p></div><p class="text-3xl font-black">${categoryProgress(cat.categoria)}%</p></div>`;
+    cat.topicos.forEach((topic, ti) => {
+      const id = topicId(ci, ti); ensureTopic(id); const data = state.topics[id];
+      const row = document.createElement("div"); row.className = "border border-gray-200 rounded-3xl p-4 mb-3 bg-gray-50";
+      row.innerHTML = `<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"><div><p class="font-black text-lg">${topic}</p><p class="text-sm text-gray-500">Progresso: ${Math.round(topicScore(id)*100)}%</p></div><div class="flex flex-wrap gap-2"><button data-level="red" class="levelBtn px-3 py-2 rounded-full text-sm ${data.level==="red"?"bg-red-100 text-red-700":"bg-white border"}">Não sei</button><button data-level="yellow" class="levelBtn px-3 py-2 rounded-full text-sm ${data.level==="yellow"?"bg-yellow-100 text-yellow-700":"bg-white border"}">Mais ou menos</button><button data-level="green" class="levelBtn px-3 py-2 rounded-full text-sm ${data.level==="green"?"bg-green-100 text-green-700":"bg-white border"}">Domino</button></div></div><div class="flex flex-wrap gap-4 mt-4"><label class="flex items-center gap-2 text-sm"><input type="checkbox" class="review1" ${data.r1 ? "checked" : ""}> 1.ª revisão</label><label class="flex items-center gap-2 text-sm"><input type="checkbox" class="review2" ${data.r2 ? "checked" : ""}> 2.ª revisão</label></div><textarea class="notes input mt-4" rows="2" placeholder="Notas pessoais...">${data.notes || ""}</textarea>`;
+      row.querySelectorAll(".levelBtn").forEach(btn => btn.addEventListener("click", async () => { state.topics[id].level = btn.dataset.level; state.topics[id].last = new Date().toISOString().slice(0,10); await save(); renderAll(); }));
+      row.querySelector(".review1").addEventListener("change", async e => { state.topics[id].r1 = e.target.checked; state.topics[id].last = new Date().toISOString().slice(0,10); await save(); renderAll(); });
+      row.querySelector(".review2").addEventListener("change", async e => { state.topics[id].r2 = e.target.checked; state.topics[id].last = new Date().toISOString().slice(0,10); await save(); renderAll(); });
+      row.querySelector(".notes").addEventListener("input", e => { state.topics[id].notes = e.target.value; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); });
+      row.querySelector(".notes").addEventListener("change", save);
+      wrapper.appendChild(row);
+    });
+    box.appendChild(wrapper);
   });
 }
 
-function renderTasks(){ const list=$("taskList"); list.innerHTML=""; if(!state.tasks.length){ list.innerHTML=`<div class="card text-gray-500">Ainda não tens tarefas.</div>`; return; } state.tasks.forEach((task,i)=>{ const div=document.createElement("div"); div.className="card flex flex-col md:flex-row md:items-center md:justify-between gap-3"; div.innerHTML=`<label class="flex items-center gap-3"><input type="checkbox" ${task.done?'checked':''}><span class="${task.done?'line-through text-gray-400':'font-semibold'}">${task.text}</span></label><div class="flex items-center gap-3"><span class="px-3 py-1 rounded-full bg-gray-100 text-sm">${task.priority}</span><button class="delete text-red-500 font-semibold">Eliminar</button></div>`; div.querySelector("input").addEventListener("change", async e=>{ state.tasks[i].done=e.target.checked; await save(); renderAll(); }); div.querySelector(".delete").addEventListener("click", async()=>{ state.tasks.splice(i,1); await save(); renderAll(); }); list.appendChild(div); }); }
+function renderTasks() {
+  const list = $("taskList"); list.innerHTML = "";
+  if (!(state.tasks || []).length) { list.innerHTML = `<div class="card text-gray-500">Ainda não tens tarefas.</div>`; return; }
+  state.tasks.forEach((task, i) => {
+    const div = document.createElement("div"); div.className = "card flex flex-col md:flex-row md:items-center md:justify-between gap-3";
+    div.innerHTML = `<label class="flex items-center gap-3"><input type="checkbox" ${task.done ? "checked" : ""}><span class="${task.done ? "line-through text-gray-400" : "font-semibold"}">${task.text}</span></label><div class="flex items-center gap-3"><span class="px-3 py-1 rounded-full bg-gray-100 text-sm">${task.priority}</span><button class="delete text-red-500 font-semibold">Eliminar</button></div>`;
+    div.querySelector("input").addEventListener("change", async e => { state.tasks[i].done = e.target.checked; await save(); renderAll(); });
+    div.querySelector(".delete").addEventListener("click", async () => { state.tasks.splice(i,1); await save(); renderAll(); });
+    list.appendChild(div);
+  });
+}
 
-function renderExams(){ const todo=$("todoExams"), done=$("doneExams"); todo.innerHTML=""; done.innerHTML=""; state.exams.forEach((exam,i)=>{ const div=document.createElement("div"); div.className="border border-gray-200 rounded-3xl p-4 bg-gray-50"; div.innerHTML=`<h4 class="font-black">${exam.name}</h4><p class="text-sm text-gray-500">${exam.date||'Sem data'} ${exam.time?'· '+exam.time:''}</p><p class="text-sm mt-2">${exam.notes||'Sem observações.'}</p>${exam.done?`<p class="mt-3 font-bold">Nota: ${exam.grade||'Sem nota'}</p>`:`<div class="flex gap-2 mt-3"><input class="input gradeNow" type="number" min="0" max="20" step="0.1" placeholder="Nota"><button class="btn finish">Feito</button></div>`}<button class="delete mt-3 text-red-500 font-semibold">Eliminar</button>`; if(!exam.done){ div.querySelector(".finish").addEventListener("click", async()=>{ state.exams[i].done=true; state.exams[i].grade=div.querySelector(".gradeNow").value||exam.grade||""; await save(); renderAll(); }); } div.querySelector(".delete").addEventListener("click", async()=>{ state.exams.splice(i,1); await save(); renderAll(); }); exam.done?done.appendChild(div):todo.appendChild(div); }); if(!todo.innerHTML) todo.innerHTML=`<p class="text-gray-500">Nenhum exame por fazer.</p>`; if(!done.innerHTML) done.innerHTML=`<p class="text-gray-500">Nenhum exame feito.</p>`; }
+function renderExams() {
+  const todo = $("todoExams"); const done = $("doneExams"); todo.innerHTML = ""; done.innerHTML = "";
+  (state.exams || []).forEach((exam, i) => {
+    const div = document.createElement("div"); div.className = "border border-gray-200 rounded-3xl p-4 bg-gray-50";
+    div.innerHTML = `<h4 class="font-black">${exam.name}</h4><p class="text-sm text-gray-500">${exam.date || "Sem data"} ${exam.time ? "· " + exam.time : ""}</p><p class="text-sm mt-2">${exam.notes || "Sem observações."}</p>${exam.done ? `<p class="mt-3 font-bold">Nota: ${exam.grade || "Sem nota"}</p>` : `<div class="flex gap-2 mt-3"><input class="input gradeNow" type="number" min="0" max="20" step="0.1" placeholder="Nota"><button class="btn finish">Feito</button></div>`}<button class="delete mt-3 text-red-500 font-semibold">Eliminar</button>`;
+    if (!exam.done) div.querySelector(".finish").addEventListener("click", async () => { state.exams[i].done = true; state.exams[i].grade = div.querySelector(".gradeNow").value || exam.grade || ""; await save(); renderAll(); });
+    div.querySelector(".delete").addEventListener("click", async () => { state.exams.splice(i,1); await save(); renderAll(); });
+    exam.done ? done.appendChild(div) : todo.appendChild(div);
+  });
+  if (!todo.innerHTML) todo.innerHTML = `<p class="text-gray-500">Nenhum exame por fazer.</p>`;
+  if (!done.innerHTML) done.innerHTML = `<p class="text-gray-500">Nenhum exame feito.</p>`;
+}
 
-function renderStats(){ const stats=gradeStats(); $("statAvg").textContent=stats?stats.avg.toFixed(1):"—"; $("statBest").textContent=stats?stats.best.toFixed(1):"—"; $("statWorst").textContent=stats?stats.worst.toFixed(1):"—"; $("statDoneExams").textContent=stats?stats.count:"0"; const doneExams=state.exams.filter(e=>e.done&&!isNaN(parseFloat(e.grade))); $("gradeEvolution").innerHTML=doneExams.length?doneExams.map(e=>{const g=parseFloat(e.grade), w=Math.min(100,Math.round(g/20*100)); return `<div><div class="flex justify-between text-sm mb-1"><span>${e.name}</span><strong>${g.toFixed(1)}</strong></div><div class="h-3 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-gray-900 rounded-full" style="width:${w}%"></div></div></div>`}).join(""):`<p class="text-gray-500">Ainda não há exames feitos.</p>`; const weak=allTopics().filter(t=>state.topics[t.id].level!=="green"||!state.topics[t.id].r2).sort((a,b)=>topicScore(a.id)-topicScore(b.id)).slice(0,10); $("weakList").innerHTML=weak.length?weak.map(t=>`<div class="p-3 rounded-2xl bg-gray-50 border border-gray-200 flex justify-between"><span>${t.topic}</span><strong>${Math.round(topicScore(t.id)*100)}%</strong></div>`).join(""):`<p class="text-gray-500">Sem tópicos fracos.</p>`; }
-function renderAll(){ allTopics(); renderDashboard(); renderMateria(); renderTasks(); renderExams(); renderStats(); }
+function renderStats() {
+  const stats = gradeStats();
+  $("statAvg").textContent = stats ? stats.avg.toFixed(1) : "—";
+  $("statBest").textContent = stats ? stats.best.toFixed(1) : "—";
+  $("statWorst").textContent = stats ? stats.worst.toFixed(1) : "—";
+  $("statDoneExams").textContent = stats ? stats.count : "0";
+  const doneExams = (state.exams || []).filter(e => e.done && !isNaN(parseFloat(e.grade)));
+  $("gradeEvolution").innerHTML = doneExams.length ? doneExams.map(e => { const grade = parseFloat(e.grade); return `<div><div class="flex justify-between text-sm mb-1"><span>${e.name}</span><strong>${grade.toFixed(1)}</strong></div><div class="h-3 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-gray-900 rounded-full" style="width:${Math.round((grade/20)*100)}%"></div></div></div>`; }).join("") : `<p class="text-gray-500">Ainda não há exames feitos.</p>`;
+  const weak = allTopics().filter(t => state.topics[t.id].level !== "green" || !state.topics[t.id].r2).sort((a,b) => topicScore(a.id) - topicScore(b.id)).slice(0,10);
+  $("weakList").innerHTML = weak.length ? weak.map(t => `<div class="p-3 rounded-2xl bg-gray-50 border border-gray-200 flex justify-between"><span>${t.topic}</span><strong>${Math.round(topicScore(t.id)*100)}%</strong></div>`).join("") : `<p class="text-gray-500">Sem tópicos fracos.</p>`;
+}
 
-document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{ document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); document.querySelectorAll(".tabContent").forEach(s=>s.classList.add("hidden")); $(btn.dataset.tab).classList.remove("hidden"); }));
-$("saveGoal").addEventListener("click", async()=>{ state.goal=$("goalInput").value; await save(); renderAll(); });
-$("taskForm").addEventListener("submit", async e=>{ e.preventDefault(); const text=$("taskInput").value.trim(); if(!text) return; state.tasks.push({ text, priority:$("taskPriority").value, done:false }); $("taskInput").value=""; await save(); renderAll(); });
-$("examForm").addEventListener("submit", async e=>{ e.preventDefault(); const name=$("examName").value.trim(); if(!name) return; state.exams.push({ name, date:$("examDate").value, grade:$("examGrade").value, time:$("examTime").value, notes:$("examNotes").value, done:!!$("examGrade").value }); ["examName","examDate","examGrade","examTime","examNotes"].forEach(id=>$(id).value=""); await save(); renderAll(); });
-$("resetBtn").addEventListener("click", async()=>{ if(confirm("Apagar os dados desta conta?")){ state={goal:"",topics:{},tasks:[],exams:[]}; await save(); renderAll(); } });
-$("exportBtn").addEventListener("click",()=>{ const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="progresso-portugues.json"; a.click(); URL.revokeObjectURL(a.href); });
-$("importFile").addEventListener("change", e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=async ev=>{ try{ const imported=JSON.parse(ev.target.result); if(confirm("Substituir os dados desta conta pelo JSON importado?")){ state=imported; await save(); renderAll(); } }catch{ alert("JSON inválido."); } }; r.readAsText(f); });
+function renderAll() { allTopics(); renderDashboard(); renderMateria(); renderTasks(); renderExams(); renderStats(); }
 
-if("serviceWorker" in navigator){ navigator.serviceWorker.register("service-worker.js").catch(()=>{}); }
+async function init() {
+  const { data } = await supabaseClient.auth.getSession();
+  if (!data.session) {
+    $("authScreen").classList.remove("hidden");
+    $("appScreen").classList.add("hidden");
+    return;
+  }
+  currentUser = data.session.user;
+  $("authScreen").classList.add("hidden");
+  $("appScreen").classList.remove("hidden");
+  $("userEmailView").textContent = currentUser.email || "";
+  setSyncStatus("A carregar progresso da cloud...");
+  await loadProgressFromSupabase();
+  renderAll();
+}
+
+document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+  document.querySelectorAll(".tabContent").forEach(s => s.classList.add("hidden")); $(btn.dataset.tab).classList.remove("hidden");
+}));
+
+$("loginBtn").addEventListener("click", signIn);
+$("signupBtn").addEventListener("click", signUp);
+$("logoutBtn").addEventListener("click", signOut);
+$("saveGoal").addEventListener("click", async () => { state.goal = $("goalInput").value; await save(); renderAll(); });
+$("forceSyncBtn").addEventListener("click", save);
+$("taskForm").addEventListener("submit", async e => { e.preventDefault(); const text = $("taskInput").value.trim(); if (!text) return; if (!state.tasks) state.tasks=[]; state.tasks.push({ text, priority: $("taskPriority").value, done:false }); $("taskInput").value = ""; await save(); renderAll(); });
+$("examForm").addEventListener("submit", async e => { e.preventDefault(); const name = $("examName").value.trim(); if (!name) return; if (!state.exams) state.exams=[]; state.exams.push({ name, date: $("examDate").value, grade: $("examGrade").value, time: $("examTime").value, notes: $("examNotes").value, done: !!$("examGrade").value }); ["examName","examDate","examGrade","examTime","examNotes"].forEach(id => $(id).value = ""); await save(); renderAll(); });
+$("resetBtn").addEventListener("click", () => { if (confirm("Apagar dados locais? Os dados na cloud não são apagados.")) { localStorage.removeItem(STORAGE_KEY); location.reload(); } });
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("service-worker.js").catch(() => {});
 init();
 </script>
 </body>
